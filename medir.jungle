@@ -1,0 +1,5 @@
+# Build de medição (tools/medir.sh): igual ao monkey.jungle, com Medida (:medir).
+project.manifest = manifest.xml
+
+base.excludeAnnotations = cores64;semMedir
+fr245m.excludeAnnotations = coresCheias;semMedir

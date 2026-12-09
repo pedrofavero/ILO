@@ -1,25 +1,40 @@
 #!/usr/bin/env bash
-# Uso: tools/checar-cores.sh   falha se um device de 64 cores do manifest não
-# tiver "<device>.excludeAnnotations = coresCheias" no monkey.jungle.
+# Uso: tools/checar-cores.sh   confere, pelo compiler.json de cada device do manifest,
+# as anotações excluídas no monkey.jungle e no medir.jungle:
+#   - tela de 64 cores exclui coresCheias; as outras, cores64;
+#   - monkey.jungle exclui medir; medir.jungle, semMedir.
+# A linha "<device>.excludeAnnotations" substitui a "base", então leva o conjunto todo.
 source "$(dirname "$0")/sdk.sh"
 
-DEVICES="$CIQ_CONF/Devices"
-falhou=0
-for device in $(devices_do_manifest); do
-    json="$DEVICES/$device/compiler.json"
-    if [ ! -f "$json" ]; then
-        echo "ERRO: $device: $json não existe." >&2
-        falhou=1
-        continue
-    fi
-    cores=$(python3 -I -c 'import json,sys
-p=json.load(open(sys.argv[1])).get("palette")
-print(len(p.get("colors", [])) if isinstance(p, dict) else 0)' "$json")
-    if [ "$cores" = "64" ] &&
-        ! grep -Eq "^[[:space:]]*$device\.excludeAnnotations[[:space:]]*=.*coresCheias" "$RAIZ/monkey.jungle"; then
-        echo "ERRO: $device tem tela de 64 cores e falta no monkey.jungle:" >&2
-        echo "      $device.excludeAnnotations = coresCheias" >&2
-        falhou=1
-    fi
-done
-exit $falhou
+python3 -I - "$CIQ_CONF/Devices" "$RAIZ" $(devices_do_manifest) <<'PY'
+import json, os, re, sys
+pasta, raiz, devices = sys.argv[1], sys.argv[2], sys.argv[3:]
+
+def linhas(jungle):
+    r = {}
+    for l in open(os.path.join(raiz, jungle)):
+        m = re.match(r"\s*([\w-]+)\.excludeAnnotations\s*=\s*(.*)", l)
+        if m:
+            r[m.group(1)] = {a.strip() for a in m.group(2).split(";") if a.strip()}
+    return r
+
+falhou = False
+for jungle, medir in (("monkey.jungle", "medir"), ("medir.jungle", "semMedir")):
+    regras = linhas(jungle)
+    for d in devices:
+        arq = os.path.join(pasta, d, "compiler.json")
+        if not os.path.isfile(arq):
+            print(f"ERRO: {d}: {arq} não existe.", file=sys.stderr); falhou = True; continue
+        c = json.load(open(arq))
+        p = c.get("palette")
+        cores64 = isinstance(p, dict) and len(p.get("colors", [])) == 64
+        esperado = {"coresCheias" if cores64 else "cores64", medir}
+        atual = regras.get(d, regras.get("base", set()))
+        if atual != esperado:
+            origem = d if d in regras else "base"
+            print(f"ERRO: {jungle}: {d} ({'64 cores' if cores64 else 'cor cheia'}) precisa excluir {';'.join(sorted(esperado))}; "
+                  f"a linha {origem} exclui {';'.join(sorted(atual)) or 'nada'}.", file=sys.stderr)
+            print(f"      {d}.excludeAnnotations = {';'.join(sorted(esperado))}", file=sys.stderr)
+            falhou = True
+sys.exit(1 if falhou else 0)
+PY

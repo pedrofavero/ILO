@@ -153,7 +153,9 @@ versão `(:coresCheias)` (identidade) e uma `(:cores64)`, e o `monkey.jungle`
 exclui a que o device não usa. Cada device MIP de 64 cores entra no jungle
 com `<device>.excludeAnnotations = coresCheias` (hoje: fr245m).
 `tools/build.sh` chama `tools/checar-cores.sh`, que lê a paleta no
-`compiler.json` de cada device do manifest e falha se faltar essa linha.
+`compiler.json` de cada device do manifest e falha se a linha do device no
+`monkey.jungle` ou no `medir.jungle` não excluir o conjunto certo (a linha
+do device substitui a `base`, então repete também `medir` ou `semMedir`).
 
 | Cor | Original | 64 cores |
 | --- | --- | --- |
@@ -177,9 +179,60 @@ quase a mesma cor no original.
 
 - Um redesenho por minuto, sem timers, sem animação (M4).
 - AMOLED com `requiresBurnInProtection` verdadeiro, em sleep (M4):
-  - só a hora, com a espessura mínima, em cinza-claro `#AAAAAA`;
-  - a camada "corpo" do pinguim, se o total ficar abaixo de 10% dos pixels
-    acesos;
-  - tudo deslocado até 4 px, numa direção que muda a cada minuto.
-- MIP em sleep: a mesma tela do modo ativo (M4).
+  - só a hora, com a espessura mínima (2 px, `Rabisco.ESPESSURA_MINIMA`) em
+    todos os traços;
+  - cores: a hora mantém as cores do sorteio e os dois pontos ficam rosa;
+    o corpo do pinguim fica creme. Decisão do humano na M4, no lugar do
+    cinza-claro `#AAAAAA` da etapa; se o verificador de burn-in acusar
+    alerta por causa das cores, volta para `#AAAAAA`;
+  - a camada "corpo" do pinguim (nos arquivos: traços creme `#F6F0DC` com
+    espessura 5, `Layout.PINGUIM_CORPO_ESPESSURA10`), se a hora e o corpo
+    juntos ficarem abaixo de 10% da área da tela redonda (estimativa de
+    `Protecao.acesos`: cada segmento como retângulo e uma bolinha em cada
+    vértice);
+  - tudo deslocado pelos cantos de um quadrado de 4 px centrado na posição
+    original, (−2,−2) → (2,−2) → (2,2) → (−2,2), um canto por minuto
+    absoluto: cada minuto anda 4 px e a direção gira 90°.
+- MIP, ou AMOLED sem `requiresBurnInProtection`, em sleep: a mesma tela do
+  modo ativo (M4).
 - Memória de pico: até 60% do limite de watch face do device (M4).
+- Medição: `tools/medir.sh <device>` compila com `medir.jungle`, que liga as
+  versões `(:medir)` de `Medida` e `Rabisco.desenhar` (o build normal usa as
+  `(:semMedir)`; a de `Medida` é vazia). Fecha o simulador e qualquer
+  `monkeydo`, roda em primeiro plano com limite de tempo e grava a saída em
+  `bin/<device>-medir.txt`. O app percorre sozinho as 10 poses no modo ativo
+  (um redesenho de carga e um em cada modo de desenho: tudo, só linhas, só
+  círculos, nada, sem anti-alias), entra no sono por `onEnterSleep` com um
+  minuto diferente por redesenho e sai com `System.exit`. O script resume
+  pico de memória, tempo por modo sem carga de recurso, tempo no sono e
+  pixels acesos.
+
+## Desempenho
+
+Medido na M4 com `tools/medir.sh`, no simulador (o tempo no relógio pode ser
+outro; a proporção entre as partes é o que orienta as decisões). Tela típica:
+10:23, 14/03, 6.789 passos, 72 bpm.
+
+| | venu3 (AMOLED 454 px) | fr245m (MIP 240 px) |
+| --- | --- | --- |
+| Pico de memória do app (build de medição) | 36.416 B de 126.784 B = 28,7% | 40.736 B de 94.016 B = 43,3% |
+| Redesenho completo, sem carga de recurso | 185 ms | 12 ms |
+| Só linhas / só círculos / nenhum dos dois | 57 / 160 / 13 ms | 10 / 11 / 9 ms |
+| Tudo sem anti-alias | 89 ms | 13 ms |
+| Redesenho com carga de recurso | 187 ms | 16 ms |
+| Always-on (sono), redesenho | 73 ms | sem layout always-on |
+| Pixels acesos no always-on | hora até 1,24%; hora + corpo até 2,06% | — |
+| Chamadas por redesenho | ~725 `drawLine`, ~782 `fillCircle` | ~709 `drawLine`, ~766 `fillCircle` |
+
+- No venu3 o custo está nos `fillCircle` com anti-alias (~0,2 ms cada no
+  simulador); no fr245m o anti-alias não muda o tempo.
+- BufferedBitmap (`Graphics.createBufferedBitmap`, desenhar a tela num
+  bitmap só quando ela muda e copiar nos outros redesenhos): testado e
+  descartado. A cópia levou ~15 ms, mas o redesenho dentro do bitmap levou
+  ~1.160 ms, cerca de 6 vezes o desenho direto, e o redesenho de cada minuto
+  sempre muda a hora.
+- Reserva, não aplicada: pular o círculo em vértices quase colineares. Com
+  limite de 10°, ~309 `fillCircle` a menos por tela (estimativa: 185 → ~125 ms
+  no venu3). Muda o traço definido em "Desenhos" (círculo em cada vértice) e
+  pode deixar um entalhe de até ~0,7 px nas juntas da hora do venu3; só com
+  aprovação do humano.

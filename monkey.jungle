@@ -1,5 +1,7 @@
 project.manifest = manifest.xml
 
 # Tabela de cores: cheia por padrão; telas de 64 cores usam Cores.mapear (:cores64).
-base.excludeAnnotations = cores64
-fr245m.excludeAnnotations = coresCheias
+# Medida: vazia aqui; medir.jungle liga a versão que imprime.
+# tools/checar-cores.sh confere essas linhas pelo compiler.json de cada device.
+base.excludeAnnotations = cores64;medir
+fr245m.excludeAnnotations = coresCheias;medir

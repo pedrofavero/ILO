@@ -14,6 +14,8 @@ module Layout {
     const PINGUIM_ALTURA = 0.27;
     // Abaixo desta altura em px, o rabisco da barriga não é desenhado.
     const PINGUIM_RABISCO_MIN_PX = 90;
+    // Espessura x10 da camada "corpo" do pinguim; só ela é creme com essa espessura.
+    const PINGUIM_CORPO_ESPESSURA10 = 50;
     const RODAPE_Y = 0.84;
     const RODAPE_ALTURA = 0.065;
 
