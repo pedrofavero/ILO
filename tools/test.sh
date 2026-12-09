@@ -22,8 +22,10 @@ while kill -0 "$pid" 2>/dev/null; do
         pkill -P "$pid" 2>/dev/null || true
         kill "$pid" 2>/dev/null || true
         { wait "$pid"; } 2>/dev/null || true
+        # Depois de um teste interrompido o simulador não responde mais; só aqui ele é fechado.
+        pkill -f "ConnectIQ.app/Contents/MacOS/simulator" 2>/dev/null || true
         cat "$saida"
-        echo "simulador travado" >&2
+        echo "simulador travado: o teste passou de $LIMITE_SEGUNDOS s e o simulador foi fechado" >&2
         exit 1
     fi
     sleep 1
