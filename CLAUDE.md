@@ -6,7 +6,7 @@ Watch face gratuito para Garmin em Monkey C. Números em letra de criança,
 - Fonte da verdade do design: design/LEIA-ME.md, design/dados/ e design/garmin/ (pacote aprovado)
 - Fonte da verdade do produto: docs/SPEC.md
 - Etapas de trabalho: docs/etapas/ (uma por sessão, na ordem)
-- Devices: {LISTA_DE_DEVICES}
+- Devices: fr245m
 
 ## Comandos
 - Compilar um device:   tools/build.sh <device>
