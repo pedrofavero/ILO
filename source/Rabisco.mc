@@ -12,22 +12,39 @@ module Rabisco {
             larguraFixa as Number?) as Void {
         var escala = altura.toFloat() / alturaViewBox.toFloat();
         var k = escala / 10.0;
+        var pinguim = alturaViewBox == Layout.PINGUIM_VB_A;
         for (var i = 0; i < tracos.size(); i++) {
             var t = tracos[i];
             dc.setColor(corOpcional != null ? corOpcional : t[0], Graphics.COLOR_TRANSPARENT);
             var w = larguraFixa != null ? larguraFixa : Traco.largura(t[1], escala);
-            var r = Traco.raio(w);
             dc.setPenWidth(w);
-            var px = x + t[2] * k;
-            var py = y + t[3] * k;
-            dc.fillCircle(px, py, r);
-            for (var j = 4; j + 1 < t.size(); j += 2) {
-                var qx = x + t[j] * k;
-                var qy = y + t[j + 1] * k;
-                dc.drawLine(px, py, qx, qy);
-                dc.fillCircle(qx, qy, r);
-                px = qx;
-                py = qy;
+            if (Traco.comCirculo(w, pinguim)) {
+                var r = Traco.raio(w);
+                var px = x + t[2] * k;
+                var py = y + t[3] * k;
+                dc.fillCircle(px, py, r);
+                for (var j = 4; j + 1 < t.size(); j += 2) {
+                    var qx = x + t[j] * k;
+                    var qy = y + t[j + 1] * k;
+                    dc.drawLine(px, py, qx, qy);
+                    dc.fillCircle(qx, qy, r);
+                    px = qx;
+                    py = qy;
+                }
+            } else {
+                // Traço fino: pixel inteiro, só linhas; ponto isolado vira quadrado w x w.
+                var px = Traco.pixel(x + t[2] * k);
+                var py = Traco.pixel(y + t[3] * k);
+                if (t.size() < 6) {
+                    dc.fillRectangle(Traco.canto(px, w), Traco.canto(py, w), w, w);
+                }
+                for (var j = 4; j + 1 < t.size(); j += 2) {
+                    var qx = Traco.pixel(x + t[j] * k);
+                    var qy = Traco.pixel(y + t[j + 1] * k);
+                    dc.drawLine(px, py, qx, qy);
+                    px = qx;
+                    py = qy;
+                }
             }
         }
     }
@@ -46,31 +63,50 @@ module Rabisco {
         }
         var escala = altura.toFloat() / alturaViewBox.toFloat();
         var k = escala / 10.0;
+        var pinguim = alturaViewBox == Layout.PINGUIM_VB_A;
         for (var i = 0; i < tracos.size(); i++) {
             var t = tracos[i];
             dc.setColor(corOpcional != null ? corOpcional : t[0], Graphics.COLOR_TRANSPARENT);
             var w = larguraFixa != null ? larguraFixa : Traco.largura(t[1], escala);
-            var r = Traco.raio(w);
             dc.setPenWidth(w);
-            var px = x + t[2] * k;
-            var py = y + t[3] * k;
-            if (circulos) {
-                dc.fillCircle(px, py, r);
-            }
-            Medida.circulos++;
-            for (var j = 4; j + 1 < t.size(); j += 2) {
-                var qx = x + t[j] * k;
-                var qy = y + t[j + 1] * k;
-                if (linhas) {
-                    dc.drawLine(px, py, qx, qy);
-                }
-                Medida.linhas++;
+            if (Traco.comCirculo(w, pinguim)) {
+                var r = Traco.raio(w);
+                var px = x + t[2] * k;
+                var py = y + t[3] * k;
                 if (circulos) {
-                    dc.fillCircle(qx, qy, r);
+                    dc.fillCircle(px, py, r);
                 }
                 Medida.circulos++;
-                px = qx;
-                py = qy;
+                for (var j = 4; j + 1 < t.size(); j += 2) {
+                    var qx = x + t[j] * k;
+                    var qy = y + t[j + 1] * k;
+                    if (linhas) {
+                        dc.drawLine(px, py, qx, qy);
+                    }
+                    Medida.linhas++;
+                    if (circulos) {
+                        dc.fillCircle(qx, qy, r);
+                    }
+                    Medida.circulos++;
+                    px = qx;
+                    py = qy;
+                }
+            } else {
+                var px = Traco.pixel(x + t[2] * k);
+                var py = Traco.pixel(y + t[3] * k);
+                if (t.size() < 6 && circulos) {
+                    dc.fillRectangle(Traco.canto(px, w), Traco.canto(py, w), w, w);
+                }
+                for (var j = 4; j + 1 < t.size(); j += 2) {
+                    var qx = Traco.pixel(x + t[j] * k);
+                    var qy = Traco.pixel(y + t[j + 1] * k);
+                    if (linhas) {
+                        dc.drawLine(px, py, qx, qy);
+                    }
+                    Medida.linhas++;
+                    px = qx;
+                    py = qy;
+                }
             }
         }
     }

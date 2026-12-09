@@ -78,6 +78,16 @@ centralizada na horizontal (M1).
   círculo cheio em cada vértice que ocupa os mesmos `w` px da linha, nunca
   mais: `fillCircle` de raio r ocupa 2r + 1 px, então r = (w − 1) ÷ 2
   (`Traco.largura` e `Traco.raio`, testados de 2 a 12 px).
+- Traço fino nos MIP (etapa 6, bug do fr245m): nos builds `(:cores64)`, traço
+  com largura de 3 px ou menos (`Traco.FINO_MAX`) não tem círculo nos
+  vértices, só as linhas, com as coordenadas arredondadas para pixel inteiro
+  (`Traco.pixel`); traço de um ponto só vira um quadrado de w × w px
+  (`Traco.canto`). Motivo: sem anti-alias, o `fillCircle` de raio 0,5 (w = 2)
+  pinta mais largo que a linha e a data e o rodapé saíam com bolinhas. A regra
+  vai pela largura: nos MIP pega data, rodapé, ícones e os traços finos do
+  pinguim; a hora (4 px ou mais) fica de fora. `Traco.FINO_NO_PINGUIM` (true)
+  desliga só a parte do pinguim. Nos `(:coresCheias)` (AMOLED) nada muda, nem
+  no ativo nem no always-on (`Traco.comCirculo`).
 
 | Família | viewBox (L × A) | Observação |
 | --- | --- | --- |
@@ -217,6 +227,20 @@ quase a mesma cor no original.
   minuto diferente por redesenho e sai com `System.exit`. O script resume
   pico de memória, tempo por modo sem carga de recurso, tempo no sono e
   pixels acesos.
+
+## Modo demonstração (etapa 6)
+
+- Só em build de debug, para testar e fotografar: `tools/demo.sh <device>`
+  gera `bin/<device>-demo.prg` com `-f "monkey.jungle;demo.jungle"`.
+- Percorre as 10 poses, uma por minuto (minuto absoluto % 10), com passos,
+  batimento, bateria e não perturbe falsos passados por `Fase.fase`; hora e
+  data continuam as reais. Dados em `source/Demo.mc`, testados em
+  `source/DemoTest.mc`.
+- Chave por pasta de código: o `monkey.jungle` e o `medir.jungle` usam
+  `source;source-demo/desligado` (`ModoDemo.LIGADO` falso); o `demo.jungle`
+  troca para `source-demo/ligado`. `Demo`, o `ModoDemo` ligado e a chamada em
+  `ILOView` são `(:debug)`: não existem no build de release (`-r`), e
+  `tools/checar-release.py` falha se aparecerem.
 
 ## Desempenho
 

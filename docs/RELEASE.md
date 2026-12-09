@@ -36,6 +36,8 @@ Gerado na etapa M5 com `tools/release.sh` (Connect IQ SDK 9.3.1).
    medição, `Rabisco.desenhar` de medição) ou de teste (`(:test)`,
    `*Test.mc`, `UnitTests.mcgen`). Verificado: passa no release e falha nos
    builds de medição e de teste do fr245m;
+   desde a etapa 6, também código `(:debug)` (o modo demonstração, `Demo`)
+   ou de `source-demo/ligado/`;
 4. gera `bin/ILO.iq` com `-e -r` (sem avisos) e imprime tamanho e impressão
    digital da chave.
 

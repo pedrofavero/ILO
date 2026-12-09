@@ -1,6 +1,9 @@
 # Build de medição (tools/medir.sh): igual ao monkey.jungle, com Medida (:medir).
 project.manifest = manifest.xml
 
+# Código: source e a chave do modo demonstração desligada (demo.jungle liga).
+base.sourcePath = source;source-demo/desligado
+
 base.excludeAnnotations = cores64;semMedir
 descentmk2.excludeAnnotations = coresCheias;semMedir
 descentmk2s.excludeAnnotations = coresCheias;semMedir

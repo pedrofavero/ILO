@@ -16,6 +16,7 @@ Watch face gratuito para Garmin em Monkey C. Números em letra de criança,
 - Rodar no simulador:   tools/run.sh <device>   (o humano confere o visual)
 - Testes:               tools/test.sh <device>
 - Medir tempo/memória:  tools/medir.sh <device>   (sozinho; fecha o simulador e resume)
+- Modo demonstração:    tools/demo.sh <device>    (debug, 10 poses; nunca para a loja)
 
 ## Regras obrigatórias
 1. Depois de qualquer mudança em source/ ou resources/, compile para TODOS os

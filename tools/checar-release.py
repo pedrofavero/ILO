@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 # Uso: python3 -I tools/checar-release.py <arquivo.prg.debug.xml>...
-# Falha se o código compilado tiver medição ou teste: alguma linha de código
-# (pcToLineNum) num bloco (:medir) ou (:test) de source/, num *Test.mc ou no
-# UnitTests.mcgen gerado pelo -t. Vai pela linha, não pelo nome, porque
+# Falha se o código compilado tiver medição, teste ou demonstração: alguma linha
+# de código (pcToLineNum) num bloco (:medir), (:test) ou (:debug) de source/, num
+# *Test.mc, em source-demo/ ou no UnitTests.mcgen gerado pelo -t. Vai pela
+# linha, não pelo nome, porque
 # Rabisco.desenhar tem o mesmo nome nas versões (:medir) e (:semMedir).
 import os, re, sys
 import xml.etree.ElementTree as ET
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ANOTACAO = re.compile(r"^\s*\(:[^)]*\b(medir|test)\b[^)]*\)")
+ANOTACAO = re.compile(r"^\s*\(:[^)]*\b(medir|test|debug)\b[^)]*\)")
 
 
 def sem_strings_e_comentarios(linha):
@@ -60,6 +61,9 @@ def checar(xml, blocos):
         if base.endswith("Test.mc") or base == "UnitTests.mcgen":
             erros.add(f"{base} (teste)")
             continue
+        if os.sep + "source-demo" + os.sep in os.path.realpath(arq):
+            erros.add(f"{base} (demonstração)")
+            continue
         n = int(linha)
         for a, b in blocos.get(os.path.realpath(arq), []):
             if a <= n <= b:
@@ -76,7 +80,7 @@ def main():
         erros = checar(xml, blocos)
         if erros:
             falhou = True
-            print(f"ERRO: {xml}: código de medição ou de teste no build:", file=sys.stderr)
+            print(f"ERRO: {xml}: código de medição, teste ou demonstração no build:", file=sys.stderr)
             for e in erros:
                 print(f"      {e}", file=sys.stderr)
     sys.exit(1 if falhou else 0)

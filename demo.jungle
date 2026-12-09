@@ -1,0 +1,5 @@
+# Build de demonstração (tools/demo.sh), usado junto com o monkey.jungle:
+#   monkeyc -f "monkey.jungle;demo.jungle"
+# Troca só a pasta da chave ModoDemo (ligado em vez de desligado). Só debug:
+# o Demo e o ModoDemo ligado são (:debug) e não compilam com -r.
+base.sourcePath = source;source-demo/ligado

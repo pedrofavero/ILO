@@ -1,5 +1,8 @@
 project.manifest = manifest.xml
 
+# Código: source e a chave do modo demonstração desligada (demo.jungle liga).
+base.sourcePath = source;source-demo/desligado
+
 # Tabela de cores: cheia por padrão; telas de 64 cores usam Cores.mapear (:cores64).
 # Medida: vazia aqui; medir.jungle liga a versão que imprime.
 # tools/checar-cores.sh confere essas linhas pelo compiler.json de cada device.
