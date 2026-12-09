@@ -190,7 +190,7 @@ class Tela {
             x = digitoHora(modelo, 0, modelo.hora / 10, x, y, h);
         }
         x = digitoHora(modelo, 1, modelo.hora % 10, x, y, h);
-        x = glifo(Rez.JsonData.ILO_Dois_Pontos, null, Layout.AVANCO_DOIS_PONTOS, x, y, h, null);
+        x = glifo(Rez.JsonData.ILO_Dois_Pontos, null, Layout.AVANCO_DOIS_PONTOS, x, y, h, Cores.ROSA);
         x = digitoHora(modelo, 2, modelo.minuto / 10, x, y, h);
         digitoHora(modelo, 3, modelo.minuto % 10, x, y, h);
 

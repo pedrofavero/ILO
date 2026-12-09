@@ -86,6 +86,17 @@ Sorteio (M3): a cada troca de minuto, cada um dos 4 números da hora recebe
 modelo (A, B ou C) e cor entre as 7 de `coresDosNumeros`; números vizinhos
 não repetem cor; o resultado vale até o minuto seguinte. Números pequenos
 sempre no modelo A.
+- Vizinhos: posições 1-2, 2-3 e 3-4 de H H M M, inclusive atravessando os
+  dois pontos.
+- Os números colados aos dois pontos (2ª e 3ª posições) nunca são rosa; com
+  hora de 1 dígito, ele é a 2ª posição e segue a mesma regra.
+- Escolha uniforme entre as cores permitidas em cada posição.
+- Determinístico: semente = minuto absoluto (`Time.now().value() / 60`)
+  embaralhado por multiplicação inteira (`Sorteio.semente`); recriar o watch
+  face no mesmo minuto dá o mesmo resultado.
+- As 7 cores continuam distintas depois de `Cores.mapear` (teste em cada
+  device).
+- Dois pontos sempre rosa, com a cor passada explicitamente.
 
 ## Fases do pinguim
 

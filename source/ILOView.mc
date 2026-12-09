@@ -1,5 +1,6 @@
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Time;
 import Toybox.WatchUi;
 
 class ILOView extends WatchUi.WatchFace {
@@ -7,6 +8,8 @@ class ILOView extends WatchUi.WatchFace {
     private var _tela as Tela;
     private var _modelo as Modelo;
     private var _dados as Dados;
+    // Minuto absoluto do último sorteio.
+    private var _minutoSorteado as Number? = null;
 
     function initialize() {
         WatchFace.initialize();
@@ -25,6 +28,11 @@ class ILOView extends WatchUi.WatchFace {
 
     function onUpdate(dc as Dc) as Void {
         _dados.ler(_modelo);
+        var minuto = Time.now().value() / 60;
+        if (minuto != _minutoSorteado) {
+            Sorteio.sortear(Sorteio.semente(minuto), _modelo.modelosHora, _modelo.coresHora);
+            _minutoSorteado = minuto;
+        }
         _tela.desenhar(dc, _modelo);
     }
 
