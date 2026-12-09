@@ -18,3 +18,10 @@ Pasta de configuração: `~/Library/Application Support/Garmin/ConnectIQ`
 
 Os scripts em `tools/` acham o SDK sozinhos pelo `current-sdk.cfg`; para
 forçar outro, defina `CIQ_SDK`. Ao trocar de SDK, atualize esta página.
+
+## Chave de desenvolvedor
+
+`tools/build.sh`, `run.sh` e `test.sh` usam `CIQ_KEY`; se ela não estiver
+definida, usam `~/.garmin-keys/developer_key`. Se o arquivo não existir, o
+script falha com mensagem e não compila. Nunca compile com chave
+descartável. A chave não é versionada.

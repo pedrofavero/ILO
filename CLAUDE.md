@@ -39,7 +39,8 @@ Watch face gratuito para Garmin em Monkey C. Números em letra de criança,
 11. Carregue um recurso de desenho só quando ele entrar na tela e solte o
     que saiu.
 12. Sem texto na tela: só números e ícones aprovados.
-13. Não altere o UUID do manifest. Não versione a chave de desenvolvedor.
+13. Não altere o UUID do manifest. Não versione a chave de desenvolvedor. Nunca compile com chave
+    descartável; se a chave não for encontrada, pare e avise.
 14. Uma etapa por sessão, um commit por etapa, mensagem em português.
 
 ## Estilo

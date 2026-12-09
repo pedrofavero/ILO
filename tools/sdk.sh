@@ -18,9 +18,14 @@ fi
 CIQ_SDK="${CIQ_SDK%/}"
 SDK_BIN="$CIQ_SDK/bin"
 
+# Chave de desenvolvedor: CIQ_KEY ou o caminho padrão. Nunca gere chave descartável.
+CHAVE_PADRAO="$HOME/.garmin-keys/developer_key"
+
 exigir_chave() {
-    if [ -z "${CIQ_KEY:-}" ] || [ ! -f "$CIQ_KEY" ]; then
-        echo "Defina CIQ_KEY com o caminho da chave de desenvolvedor (.der)." >&2
+    CIQ_KEY="${CIQ_KEY:-$CHAVE_PADRAO}"
+    if [ ! -f "$CIQ_KEY" ]; then
+        echo "Chave de desenvolvedor não encontrada: $CIQ_KEY" >&2
+        echo "Coloque a chave (.der) em $CHAVE_PADRAO ou defina CIQ_KEY com o caminho dela." >&2
         exit 1
     fi
 }
