@@ -144,7 +144,7 @@ class Tela {
         if (sono) {
             dx = Protecao.deslocamentoX(minuto);
             dy = Protecao.deslocamentoY(minuto);
-            largura = Rabisco.ESPESSURA_MINIMA;
+            largura = Traco.ESPESSURA_MINIMA;
         }
         for (var i = 0; i < _n; i++) {
             var t = _tracos[i];
@@ -254,10 +254,10 @@ class Tela {
         for (var i = 0; i < _n; i++) {
             var t = _tracos[i];
             if (t != null) {
-                hora += Protecao.acesos(t, _alt[i] / _vb[i], Rabisco.ESPESSURA_MINIMA);
+                hora += Protecao.acesos(t, _alt[i] / _vb[i], Traco.ESPESSURA_MINIMA);
             }
         }
-        var total = hora + Protecao.acesos(corpo, h / Layout.PINGUIM_VB_A, Rabisco.ESPESSURA_MINIMA);
+        var total = hora + Protecao.acesos(corpo, h / Layout.PINGUIM_VB_A, Traco.ESPESSURA_MINIMA);
         var limite = Protecao.limite(_d);
         Medida.acesos(hora, total, limite);
         if (total < limite) {

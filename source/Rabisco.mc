@@ -4,14 +4,6 @@ import Toybox.Lang;
 // Desenha traços do pacote: [cor, espessura10, x0, y0, x1, y1, ...] em décimos de unidade.
 module Rabisco {
 
-    const ESPESSURA_MINIMA = 2;
-
-    // Largura do traço em px: espessura (unidade do viewBox) x escala, mínimo 2 px.
-    function largura(espessura10 as Number, escala as Float) as Number {
-        var w = (espessura10 * escala / 10.0 + 0.5).toNumber();
-        return w < ESPESSURA_MINIMA ? ESPESSURA_MINIMA : w;
-    }
-
     // (x, y) é o canto superior esquerdo do viewBox na tela. larguraFixa, se houver,
     // vale para todos os traços (always-on).
     (:semMedir)
@@ -23,8 +15,8 @@ module Rabisco {
         for (var i = 0; i < tracos.size(); i++) {
             var t = tracos[i];
             dc.setColor(corOpcional != null ? corOpcional : t[0], Graphics.COLOR_TRANSPARENT);
-            var w = larguraFixa != null ? larguraFixa : largura(t[1], escala);
-            var r = w / 2.0;
+            var w = larguraFixa != null ? larguraFixa : Traco.largura(t[1], escala);
+            var r = Traco.raio(w);
             dc.setPenWidth(w);
             var px = x + t[2] * k;
             var py = y + t[3] * k;
@@ -57,8 +49,8 @@ module Rabisco {
         for (var i = 0; i < tracos.size(); i++) {
             var t = tracos[i];
             dc.setColor(corOpcional != null ? corOpcional : t[0], Graphics.COLOR_TRANSPARENT);
-            var w = larguraFixa != null ? larguraFixa : largura(t[1], escala);
-            var r = w / 2.0;
+            var w = larguraFixa != null ? larguraFixa : Traco.largura(t[1], escala);
+            var r = Traco.raio(w);
             dc.setPenWidth(w);
             var px = x + t[2] * k;
             var py = y + t[3] * k;

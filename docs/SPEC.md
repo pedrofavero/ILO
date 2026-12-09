@@ -68,8 +68,10 @@ centralizada na horizontal (M1).
     negativos).
   - Traço com um único par x, y é uma bolinha de diâmetro = espessura.
 - Para desenhar: `escala = altura desejada ÷ altura do viewBox`; cada segmento
-  com espessura × escala (mínimo 2 px, M1) e um círculo cheio desse diâmetro
-  em cada vértice.
+  com largura `w` = espessura × escala, arredondada (mínimo 2 px, M1), e um
+  círculo cheio em cada vértice que ocupa os mesmos `w` px da linha, nunca
+  mais: `fillCircle` de raio r ocupa 2r + 1 px, então r = (w − 1) ÷ 2
+  (`Traco.largura` e `Traco.raio`, testados de 2 a 12 px).
 
 | Família | viewBox (L × A) | Observação |
 | --- | --- | --- |
@@ -179,7 +181,7 @@ quase a mesma cor no original.
 
 - Um redesenho por minuto, sem timers, sem animação (M4).
 - AMOLED com `requiresBurnInProtection` verdadeiro, em sleep (M4):
-  - só a hora, com a espessura mínima (2 px, `Rabisco.ESPESSURA_MINIMA`) em
+  - só a hora, com a espessura mínima (2 px, `Traco.ESPESSURA_MINIMA`) em
     todos os traços;
   - cores: a hora mantém as cores do sorteio e os dois pontos ficam rosa;
     o corpo do pinguim fica creme. Decisão do humano na M4, no lugar do
