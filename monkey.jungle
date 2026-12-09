@@ -1,1 +1,5 @@
 project.manifest = manifest.xml
+
+# Tabela de cores: cheia por padrão; telas de 64 cores usam Cores.mapear (:cores64).
+base.excludeAnnotations = cores64
+fr245m.excludeAnnotations = coresCheias

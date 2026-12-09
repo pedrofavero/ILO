@@ -9,6 +9,11 @@ Leia docs/SPEC.md antes de começar.
 2. Para cada resolução nova, adicione um device ao manifest, compile e diga
    o que conferir. Só depois do OK do humano adicione os outros devices da
    mesma resolução.
+   Obrigatório para cada device novo: leia o compiler.json dele em
+   `Devices/<device>/` (caminho em docs/SDK_PATHS.md). Se a paleta tiver 64
+   cores, adicione `<device>.excludeAnnotations = coresCheias` ao
+   monkey.jungle. O tools/build.sh chama tools/checar-cores.sh e falha se
+   faltar essa linha.
 3. MIP de 64 cores: mostre, para cada cor da paleta, a cor que o device vai
    exibir. Se duas cores ficarem iguais, proponha substitutas.
 4. Device cuja memória de pico passe de 60% do limite fica fora, com o

@@ -2,6 +2,7 @@
 # Uso: tools/build.sh [device]   (sem device: compila todos os do manifest)
 source "$(dirname "$0")/sdk.sh"
 exigir_chave
+"$(dirname "$0")/checar-cores.sh"
 cd "$RAIZ"
 mkdir -p bin
 

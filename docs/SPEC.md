@@ -11,7 +11,8 @@ vem de uma etapa, a etapa está indicada entre parênteses.
 - Dados na tela: hora (HH:MM), data (dia/mês), passos, batimento.
 - Sem texto na tela: só números e ícones aprovados.
 - Nome do app: "ILO" (M5). Idiomas no manifest: eng, por.
-- Lista de devices: a definir (M5); hoje o manifest tem só `fr245m`.
+- Lista de devices: a definir (M5); hoje o manifest tem `fr245m` (MIP) e
+  `venu3` (AMOLED), para conferir a tela nos dois tipos.
 
 ## Layout
 
@@ -20,11 +21,18 @@ centralizada na horizontal (M1).
 
 | Elemento | Centro em y | Altura |
 | --- | --- | --- |
-| Data: ícone de calendário + DD/MM | 0,17 d | 0,075 d |
+| Data: ícone de calendário + DD/MM | 0,17 d | 0,09 d |
 | Hora HH:MM (números + dois pontos) | 0,41 d | 0,27 d (números) |
-| Pinguim | 0,665 d | 0,22 d |
+| Pinguim | 0,662 d | 0,27 d |
 | Rodapé: pegada + passos, coração + batimento | 0,84 d | 0,065 d |
 
+- Pinguim: centro no meio do vão entre a base dos números da hora (0,510 d) e
+  o topo da pegada (0,810 d), descontada a margem do viewBox; folga de cerca de
+  0,020 d de cada lado.
+- Rabisco da barriga (traços `#949084`): não é desenhado quando o pinguim tem
+  menos de 90 px de altura (fr245m); acima disso, aparece.
+- Pegada: desenhada em traços, como o coração, com a mesma altura dele e
+  centrada na vertical com os números do rodapé.
 - Nada essencial fora de um círculo de 92% do diâmetro.
 - Barra da data: traço inclinado. Ponto de milhar: bolinha. Ambos com a
   mesma regra de espessura dos números.
@@ -32,14 +40,21 @@ centralizada na horizontal (M1).
   M1; decisão do humano em COMECE-AQUI.md).
 - Hora em 12 ou 24 h conforme `is24Hour` do aparelho (M2).
 - Dado ausente: dois traços curtos no lugar do número (M2).
-- Espaçamento horizontal entre glifos e entre ícone e número: a definir.
+- Espaçamento horizontal, em fração da altura do próprio glifo (constantes em
+  `source/Layout.mc`, ajustáveis após o simulador):
+  - cada número avança 0,60 da altura;
+  - os dois pontos avançam 0,30; barra da data e ponto de milhar usam o mesmo
+    avanço;
+  - ícone até o primeiro número: 1,10; vão entre os dois grupos do rodapé:
+    0,60 (assumidos na M1).
+  - Cada glifo fica centrado na sua célula de avanço.
 
 ## Desenhos (formato dos traços)
 
 - Todo desenho é feito só de linhas retas curtas com ponta redonda; sem curva
   nem preenchimento.
-- Recursos em `design/garmin/jsonData/` (43 arquivos) declarados em
-  `design/garmin/jsonData.xml`. Cada arquivo é uma lista de traços na ordem de
+- Recursos em `design/garmin/jsonData/` (44 arquivos, com `ILO_Pegada`)
+  declarados em `resources/jsonData.xml`. Cada arquivo é uma lista de traços na ordem de
   pintura: `[cor, espessura × 10, x0, y0, x1, y1, ...]`, inteiros.
   - `cor`: RGB em inteiro.
   - Coordenadas em décimos de unidade do viewBox, origem no canto (sem
@@ -52,12 +67,10 @@ centralizada na horizontal (M1).
 | Família | viewBox (L × A) | Observação |
 | --- | --- | --- |
 | Números | 76 × 112 | 0–9, modelos A, B, C; espessura 7,5 |
-| Ícones | 100 × 100 | coração A, calendário 5 |
+| Ícones | 100 × 100 | coração A, calendário 5, pegada |
 | Pinguim | 120 × 140 | 10 poses |
 
 - Dois pontos: duas bolinhas rosa de diâmetro 14 (`ILO_Dois_Pontos`).
-- Pegada: PNG de `design/png/icones/ILO_Pegada_<24|32|48|64|96|512>.png`,
-  não é traço.
 - Nos números, a cor gravada é só sugestão: troca pela cor do sorteio.
 - Carregar só o que está na tela e soltar o que saiu.
 
@@ -103,14 +116,39 @@ Passos ou meta null: fase "aquecendo" (M2).
 | Coração | vermelho `#FD5044` |
 | Calendário | laranja `#FF9A1F` |
 | Pegada | azul-bebê `#89CFF0` |
-| Pinguim: contorno | creme `#F6F0DC` (creme ou verde-menta: a definir pelo humano) |
+| Pinguim: contorno | creme `#F6F0DC`, como nos arquivos do pacote |
 | Pinguim: rabisco da barriga | `#949084` |
 | Pinguim: bico e pés | laranja `#FF9A1F` |
 | Pinguim: acessórios | vermelho `#FF5548` |
 | Pinguim: suor e lágrima | azul `#6EC6FF` |
 | Pinguim: `brilhoOculos` | cor do fundo, por cima das lentes |
 
-Mapeamento das cores em MIP de 64 cores: a definir (M5).
+Telas de 64 cores (componentes 00, 55, AA, FF): cada cor vai para um tom
+próprio da grade. Não há API que informe a profundidade de cor em tempo de
+execução, então a tabela é escolhida na compilação: `Cores.mapear` tem uma
+versão `(:coresCheias)` (identidade) e uma `(:cores64)`, e o `monkey.jungle`
+exclui a que o device não usa. Cada device MIP de 64 cores entra no jungle
+com `<device>.excludeAnnotations = coresCheias` (hoje: fr245m).
+`tools/build.sh` chama `tools/checar-cores.sh`, que lê a paleta no
+`compiler.json` de cada device do manifest e falha se faltar essa linha.
+
+| Cor | Original | 64 cores |
+| --- | --- | --- |
+| Verde-menta | `#8AFAC0` | `#AAFFAA` |
+| Rosa | `#FB6EBA` | `#FF55AA` |
+| Amarelo | `#FFD94A` | `#FFFF55` |
+| Azul | `#62C8FF` | `#55AAFF` |
+| Laranja | `#FF9A1F` | `#FFAA00` |
+| Roxo | `#B690FF` | `#AA55FF` |
+| Vermelho | `#FD5044` | `#FF5555` |
+| Azul-bebê | `#89CFF0` | `#AAFFFF` |
+| Creme (contorno do pinguim) | `#F6F0DC` | `#FFFFFF` |
+| Rabisco da barriga | `#949084` | `#AAAAAA` |
+| Acessórios do pinguim | `#FF5548` | `#FF5555` (igual ao vermelho) |
+| Suor e lágrima | `#6EC6FF` | `#55FFFF` |
+
+Vermelho e acessórios do pinguim dividem o mesmo tom de propósito: já são
+quase a mesma cor no original.
 
 ## Always-on
 
