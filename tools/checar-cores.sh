@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Uso: tools/checar-cores.sh   confere, pelo compiler.json de cada device do manifest,
 # as anotações excluídas no monkey.jungle e no medir.jungle:
-#   - tela de 64 cores exclui coresCheias; as outras, cores64;
+#   - tela de 64 cores (palette de 64 ou pixelFormat ARGB2222) exclui coresCheias; as outras, cores64;
 #   - monkey.jungle exclui medir; medir.jungle, semMedir.
 # A linha "<device>.excludeAnnotations" substitui a "base", então leva o conjunto todo.
 source "$(dirname "$0")/sdk.sh"
@@ -27,7 +27,8 @@ for jungle, medir in (("monkey.jungle", "medir"), ("medir.jungle", "semMedir")):
             print(f"ERRO: {d}: {arq} não existe.", file=sys.stderr); falhou = True; continue
         c = json.load(open(arq))
         p = c.get("palette")
-        cores64 = isinstance(p, dict) and len(p.get("colors", [])) == 64
+        # ARGB2222 (MIP mais novos, sem "palette") também dá 64 cores: 00, 55, AA, FF.
+        cores64 = (isinstance(p, dict) and len(p.get("colors", [])) == 64) or c.get("pixelFormat") == "ARGB2222"
         esperado = {"coresCheias" if cores64 else "cores64", medir}
         atual = regras.get(d, regras.get("base", set()))
         if atual != esperado:

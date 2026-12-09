@@ -11,8 +11,14 @@ vem de uma etapa, a etapa está indicada entre parênteses.
 - Dados na tela: hora (HH:MM), data (dia/mês), passos, batimento.
 - Sem texto na tela: só números e ícones aprovados.
 - Nome do app: "ILO" (M5). Idiomas no manifest: eng, por.
-- Lista de devices: a definir (M5); hoje o manifest tem `fr245m` (MIP) e
-  `venu3` (AMOLED), para conferir a tela nos dois tipos.
+- Devices (M5): todos os redondos com watch face, Connect IQ ≥ 3.2.0 e tela
+  AMOLED ou MIP de 64 cores (105 hoje). Lista por resolução, excluídos e
+  motivos em docs/RELEASE.md.
+- Ícone do launcher: os ícones prontos de `design/icone/`
+  (`ILO_Icone_<px>.png`, ou `<L>x<A>` quando não é quadrado), no tamanho do
+  `launcherIcon` de cada device. `tools/icone.py` copia sem redimensionar e
+  reescreve o bloco de `resourcePath` nos dois jungles; falha se faltar um
+  tamanho. Rodar de novo ao mudar a lista de devices.
 
 ## Layout
 
@@ -153,7 +159,10 @@ próprio da grade. Não há API que informe a profundidade de cor em tempo de
 execução, então a tabela é escolhida na compilação: `Cores.mapear` tem uma
 versão `(:coresCheias)` (identidade) e uma `(:cores64)`, e o `monkey.jungle`
 exclui a que o device não usa. Cada device MIP de 64 cores entra no jungle
-com `<device>.excludeAnnotations = coresCheias` (hoje: fr245m).
+com `<device>.excludeAnnotations = coresCheias`. Conta como 64 cores o device
+com `palette` de 64 cores no `compiler.json` ou, nos MIP mais novos sem
+`palette`, com `pixelFormat` `ARGB2222` (M5); nos dois casos a grade é a mesma
+(00, 55, AA, FF).
 `tools/build.sh` chama `tools/checar-cores.sh`, que lê a paleta no
 `compiler.json` de cada device do manifest e falha se a linha do device no
 `monkey.jungle` ou no `medir.jungle` não excluir o conjunto certo (a linha
@@ -225,6 +234,22 @@ outro; a proporção entre as partes é o que orienta as decisões). Tela típic
 | Always-on (sono), redesenho | 73 ms | sem layout always-on |
 | Pixels acesos no always-on | hora até 1,24%; hora + corpo até 2,06% | — |
 | Chamadas por redesenho | ~725 `drawLine`, ~782 `fillCircle` | ~709 `drawLine`, ~766 `fillCircle` |
+
+Representantes das resoluções novas (M5, `tools/medir.sh`, mesma tela típica):
+
+| Device | Tela | Pico de memória | Redesenho completo | Always-on: tempo / pixels acesos |
+| --- | --- | --- | --- | --- |
+| fr255s | MIP 218 px | 36.632 B de 126.784 B = 28,9% | 11 ms | — |
+| fenix6 | MIP 260 px | 40.896 B de 110.400 B = 37,0% | 13 ms | — |
+| enduro | MIP 280 px | 40.984 B de 110.400 B = 37,1% | 13 ms | — |
+| venu2s | AMOLED 360 px | 36.536 B de 126.784 B = 28,8% | 135 ms | 54 ms / hora + corpo até 2,78% |
+| vivoactive5 | AMOLED 390 px | 35.824 B de 126.784 B = 28,3% | 13 ms | 8 ms / hora + corpo até 2,57% |
+| fr265 | AMOLED 416 px | 36.600 B de 126.784 B = 28,9% | 145 ms | 55 ms / hora + corpo até 2,34% |
+| fenix9pro51mm | AMOLED 466 px | 36.544 B de 126.784 B = 28,8% | 149 ms | 55 ms / hora + corpo até 1,93% |
+| vivoactive3m | MIP 240 px, CIQ 3.2.0 | 40.592 B de 94.016 B = 43,2% | 12 ms | — |
+| fenix7s | MIP 240 px, ARGB2222 | 36.576 B de 126.784 B = 28,8% | 110 ms | — |
+| venu | AMOLED 390 px, CIQ 3.3 | 39.696 B de 519.872 B = 7,6% | 13 ms | 9 ms / hora + corpo até 2,47% |
+| d2air | AMOLED 390 px, CIQ 3.2.1 | 40.344 B de 519.872 B = 7,8% | 13 ms | 9 ms / hora + corpo até 2,49% |
 
 - No venu3 o custo está nos `fillCircle` com anti-alias (~0,2 ms cada no
   simulador); no fr245m o anti-alias não muda o tempo.
