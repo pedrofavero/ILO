@@ -41,4 +41,6 @@ module Layout {
     const NUMERO_ESPESSURA10 = 75;
     // Inclinação da barra da data: deslocamento horizontal de cada ponta, em fração da altura.
     const BARRA_INCLINACAO = 0.10;
+    // Comprimento do traço de dado ausente, em fração da altura.
+    const TRACO_AUSENTE = 0.30;
 }

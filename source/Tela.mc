@@ -8,6 +8,8 @@ class Tela {
 
     private const MAX_ITENS = 32;
     private const MAX_DIGITOS = 6;
+    // Células ocupadas por um dado ausente.
+    private const AUSENTE = 2;
 
     private var _largura as Number = 0;
     private var _d as Float = 0.0;
@@ -16,6 +18,7 @@ class Tela {
     private var _pinguins as Array<ResourceId>;
     private var _barra as Array<Array<Number>>;
     private var _bolinha as Array<Array<Number>>;
+    private var _traco as Array<Array<Number>>;
 
     private var _n as Number = 0;
     private var _ids as Array<ResourceId?>;
@@ -26,9 +29,26 @@ class Tela {
     private var _vb as Array<Number>;
     private var _cor as Array<Number?>;
 
+    // Itens do desenho anterior, para reaproveitar recursos que continuam na tela.
+    private var _nAnt as Number = 0;
+    private var _idsAnt as Array<ResourceId?>;
+    private var _tracosAnt as Array<Array<Array<Number>>?>;
+
+    // Pose carregada; só troca quando a fase muda.
+    private var _faseCarregada as Number? = null;
+    private var _pinguimTracos as Array<Array<Number>>? = null;
 
     private var _digitos as Array<Number>;
-    private var _modelo as Modelo?;
+
+    // Valores do último desenho.
+    private var _valido as Boolean = false;
+    private var _hora as Number = 0;
+    private var _minuto as Number = 0;
+    private var _dia as Number = 0;
+    private var _mes as Number = 0;
+    private var _passos as Number? = null;
+    private var _bpm as Number? = null;
+    private var _fase as Number = 0;
 
     function initialize() {
         _numeros = [
@@ -63,6 +83,11 @@ class Tela {
         var desvio = (Layout.BARRA_INCLINACAO * Layout.NUMERO_VB_A * 10).toNumber();
         _barra = [[Cores.mapear(Cores.DATA), Layout.NUMERO_ESPESSURA10, meio - desvio, base, meio + desvio, topo]];
         _bolinha = [[Cores.mapear(Cores.PASSOS), Layout.NUMERO_ESPESSURA10, meio, base]];
+        // Dado ausente: traço curto na horizontal, no meio da altura dos números.
+        var centro = ((Layout.NUMERO_TOPO + Layout.NUMERO_BASE) / 2 * Layout.NUMERO_VB_A * 10).toNumber();
+        var meiaLargura = (Layout.TRACO_AUSENTE * Layout.NUMERO_VB_A * 5).toNumber();
+        _traco = [[Cores.mapear(Cores.PASSOS), Layout.NUMERO_ESPESSURA10, meio - meiaLargura, centro,
+            meio + meiaLargura, centro]];
 
         _ids = new Array<ResourceId?>[MAX_ITENS];
         _tracos = new Array<Array<Array<Number>>?>[MAX_ITENS];
@@ -71,6 +96,8 @@ class Tela {
         _alt = new Array<Float>[MAX_ITENS];
         _vb = new Array<Number>[MAX_ITENS];
         _cor = new Array<Number?>[MAX_ITENS];
+        _idsAnt = new Array<ResourceId?>[MAX_ITENS];
+        _tracosAnt = new Array<Array<Array<Number>>?>[MAX_ITENS];
         _digitos = new Array<Number>[MAX_DIGITOS];
     }
 
@@ -78,7 +105,7 @@ class Tela {
         _largura = dc.getWidth();
         var h = dc.getHeight();
         _d = (_largura < h ? _largura : h).toFloat();
-        _modelo = null;
+        soltar();
     }
 
     // Solta tudo o que foi carregado.
@@ -88,11 +115,14 @@ class Tela {
             _ids[i] = null;
         }
         _n = 0;
-        _modelo = null;
+        _nAnt = 0;
+        _faseCarregada = null;
+        _pinguimTracos = null;
+        _valido = false;
     }
 
     function desenhar(dc as Dc, modelo as Modelo) as Void {
-        if (_modelo != modelo) {
+        if (mudou(modelo)) {
             carregar(modelo);
         }
         if (dc has :setAntiAlias) {
@@ -109,10 +139,33 @@ class Tela {
         }
     }
 
-    // Carrega só os desenhos do modelo e calcula onde cada um fica.
+    private function mudou(modelo as Modelo) as Boolean {
+        return !_valido || _hora != modelo.hora || _minuto != modelo.minuto
+            || _dia != modelo.dia || _mes != modelo.mes || _passos != modelo.passos
+            || _bpm != modelo.batimento || _fase != modelo.pinguim;
+    }
+
+    // Carrega só os desenhos do modelo e calcula onde cada um fica; o que saiu da
+    // tela é solto no fim.
     private function carregar(modelo as Modelo) as Void {
-        soltar();
-        _modelo = modelo;
+        for (var i = 0; i < _n; i++) {
+            _idsAnt[i] = _ids[i];
+            _tracosAnt[i] = _tracos[i];
+            _ids[i] = null;
+            _tracos[i] = null;
+        }
+        _nAnt = _n;
+        _n = 0;
+
+        _valido = true;
+        _hora = modelo.hora;
+        _minuto = modelo.minuto;
+        _dia = modelo.dia;
+        _mes = modelo.mes;
+        _passos = modelo.passos;
+        _bpm = modelo.batimento;
+        _fase = modelo.pinguim;
+
         var cx = _largura / 2.0;
 
         // Data: calendário + DD/MM.
@@ -127,12 +180,15 @@ class Tela {
         x = separador(_barra, x, y, h);
         numero(modelo.mes, 2, x, y, h, Cores.DATA);
 
-        // Hora: HH:MM.
+        // Hora: H:MM ou HH:MM, sem zero à esquerda; centrada pela largura real.
         h = Layout.HORA_ALTURA * _d;
         y = Layout.HORA_Y * _d;
-        largura = 4 * h * Layout.AVANCO_NUMERO + h * Layout.AVANCO_DOIS_PONTOS;
+        var nHora = modelo.hora < 10 ? 1 : 2;
+        largura = (nHora + 2) * h * Layout.AVANCO_NUMERO + h * Layout.AVANCO_DOIS_PONTOS;
         x = cx - largura / 2;
-        x = digitoHora(modelo, 0, modelo.hora / 10, x, y, h);
+        if (nHora == 2) {
+            x = digitoHora(modelo, 0, modelo.hora / 10, x, y, h);
+        }
         x = digitoHora(modelo, 1, modelo.hora % 10, x, y, h);
         x = glifo(Rez.JsonData.ILO_Dois_Pontos, null, Layout.AVANCO_DOIS_PONTOS, x, y, h, null);
         x = digitoHora(modelo, 2, modelo.minuto / 10, x, y, h);
@@ -142,11 +198,17 @@ class Tela {
         h = Layout.PINGUIM_ALTURA * _d;
         y = Layout.PINGUIM_Y * _d;
         var l = h * Layout.PINGUIM_VB_L / Layout.PINGUIM_VB_A;
-        var pinguim = Application.loadResource(_pinguins[modelo.pinguim]) as Array<Array<Number>>;
-        if (h < Layout.PINGUIM_RABISCO_MIN_PX) {
-            pinguim = semCor(pinguim, Cores.RABISCO_PINGUIM);
+        var pinguim = _pinguimTracos;
+        if (pinguim == null || _faseCarregada != modelo.pinguim) {
+            _pinguimTracos = null;
+            pinguim = Application.loadResource(_pinguins[modelo.pinguim]) as Array<Array<Number>>;
+            if (h < Layout.PINGUIM_RABISCO_MIN_PX) {
+                pinguim = semCor(pinguim, Cores.RABISCO_PINGUIM);
+            }
+            mapearCores(pinguim);
+            _pinguimTracos = pinguim;
+            _faseCarregada = modelo.pinguim;
         }
-        mapearCores(pinguim);
         incluir(null, pinguim, cx - l / 2, y - h / 2, h, Layout.PINGUIM_VB_A, null);
 
         // Rodapé: pegada + passos, vão, coração + batimento.
@@ -154,11 +216,11 @@ class Tela {
         y = Layout.RODAPE_Y * _d;
         var passos = modelo.passos;
         var bpm = modelo.batimento;
-        var nPassos = passos != null ? quantosDigitos(passos) : 0;
-        var nBpm = bpm != null ? quantosDigitos(bpm) : 0;
+        var nPassos = passos != null ? quantosDigitos(passos) : AUSENTE;
+        var nBpm = bpm != null ? quantosDigitos(bpm) : AUSENTE;
         largura = 2 * h * Layout.AVANCO_ICONE + h * Layout.VAO_RODAPE
             + (nPassos + nBpm) * h * Layout.AVANCO_NUMERO;
-        if (nPassos > 3) {
+        if (passos != null && nPassos > 3) {
             largura += h * Layout.AVANCO_SEPARADOR;
         }
         x = cx - largura / 2;
@@ -167,13 +229,31 @@ class Tela {
         x += h * Layout.AVANCO_ICONE;
         if (passos != null) {
             x = numeroComMilhar(passos, nPassos, x, y, h);
+        } else {
+            x = ausente(x, y, h, Cores.PASSOS);
         }
         x += h * Layout.VAO_RODAPE;
         incluir(Rez.JsonData.ILO_Coracao_A, null, x, y - h / 2, h, Layout.ICONE_VB, null);
         x += h * Layout.AVANCO_ICONE;
         if (bpm != null) {
             numero(bpm, nBpm, x, y, h, Cores.BATIMENTO);
+        } else {
+            ausente(x, y, h, Cores.BATIMENTO);
         }
+
+        for (var i = 0; i < _nAnt; i++) {
+            _idsAnt[i] = null;
+            _tracosAnt[i] = null;
+        }
+        _nAnt = 0;
+    }
+
+    // Dois traços curtos no lugar do número.
+    private function ausente(x as Float, y as Float, h as Float, cor as Number) as Float {
+        for (var i = 0; i < AUSENTE; i++) {
+            x = glifo(null, _traco, Layout.AVANCO_NUMERO, x, y, h, cor);
+        }
+        return x;
     }
 
     private function digitoHora(modelo as Modelo, i as Number, digito as Number,
@@ -228,6 +308,11 @@ class Tela {
             for (var j = 0; j < _n && tracos == null; j++) {
                 if (_ids[j] == id) {
                     tracos = _tracos[j];
+                }
+            }
+            for (var j = 0; j < _nAnt && tracos == null; j++) {
+                if (_idsAnt[j] == id) {
+                    tracos = _tracosAnt[j];
                 }
             }
             if (tracos == null) {

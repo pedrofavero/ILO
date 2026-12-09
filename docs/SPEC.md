@@ -38,8 +38,15 @@ centralizada na horizontal (M1).
   mesma regra de espessura dos números.
 - Formato da data: sem letras, ícone de calendário e dia/mês (assumido pela
   M1; decisão do humano em COMECE-AQUI.md).
-- Hora em 12 ou 24 h conforme `is24Hour` do aparelho (M2).
-- Dado ausente: dois traços curtos no lugar do número (M2).
+- Hora em 12 ou 24 h conforme `is24Hour` do aparelho (M2). A hora não tem
+  zero à esquerda: 1 dígito abaixo de 10 (9:23), 2 a partir de 10 (10:23), nos
+  dois modos; em 24 h, meia-noite é 0:05. Minutos sempre com 2 dígitos. A
+  linha da hora é centralizada pela largura real (3 ou 4 números + dois
+  pontos); com 1 dígito na hora, ele usa o modelo e a cor da 2ª posição.
+- Data sempre com 2 dígitos em dia e mês (08/12).
+- Dado ausente: dois traços curtos no lugar do número, cada um numa célula de
+  número, traço horizontal na meia altura dos números, com 0,30 da altura e a
+  cor do dado (M2).
 - Espaçamento horizontal, em fração da altura do próprio glifo (constantes em
   `source/Layout.mc`, ajustáveis após o simulador):
   - cada número avança 0,60 da altura;
@@ -73,6 +80,7 @@ centralizada na horizontal (M1).
 - Dois pontos: duas bolinhas rosa de diâmetro 14 (`ILO_Dois_Pontos`).
 - Nos números, a cor gravada é só sugestão: troca pela cor do sorteio.
 - Carregar só o que está na tela e soltar o que saiu.
+- Pinguim: só o JSON da fase atual fica carregado; troca quando a fase muda (M2).
 
 Sorteio (M3): a cada troca de minuto, cada um dos 4 números da hora recebe
 modelo (A, B ou C) e cor entre as 7 de `coresDosNumeros`; números vizinhos
@@ -102,6 +110,10 @@ Estados especiais, por cima da fase, nesta prioridade (M2):
 3. `ILO_Pinguim_10_especial_sem_bateria`: bateria ≤ 15%.
 
 Passos ou meta null: fase "aquecendo" (M2).
+
+Dados (M2): sensores lidos uma vez por `onUpdate`; perfil (dormir, acordar) e
+zonas de batimento em `onShow`. Batimento: `currentHeartRate`, senão a amostra
+válida mais recente do histórico. Permissão no manifest: `UserProfile`.
 
 ## Cores
 
