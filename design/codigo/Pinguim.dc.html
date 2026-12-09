@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pinguim</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 100%; background: {{fundo}}">
+<svg viewBox="0 0 120 140" role="img" aria-label="Pinguim desenhado à mão" style="display: block; width: 100%; height: auto; fill: none; stroke-linecap: round; stroke-linejoin: round">
+<path d="{{ dRabisco }}" style="stroke: {{linha}}; stroke-width: 2.4; opacity: 0.6"></path>
+<path d="{{ dCorpo }}" style="stroke: {{linha}}; stroke-width: 5"></path>
+<path d="{{ dFino }}" style="stroke: {{linha}}; stroke-width: 3.4"></path>
+<path d="{{ dOlhos }}" style="stroke: {{linha}}; stroke-width: 4.4"></path>
+<path d="{{ dPontos }}" style="stroke: {{linha}}; stroke-width: 8.5"></path>
+<path d="{{ dGrandes }}" style="stroke: {{linha}}; stroke-width: 11"></path>
+<path d="{{ dCorte }}" style="stroke: {{fundo}}; stroke-width: 2.6"></path>
+<path d="{{ dBico }}" style="stroke: {{bico}}; stroke-width: 4.4"></path>
+<path d="{{ dDetalhe }}" style="stroke: {{detalhe}}; stroke-width: 4.4"></path>
+<path d="{{ dAgua }}" style="stroke: #6EC6FF; stroke-width: 3.6"></path>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"humor":{"editor":"enum","default":"ritmo","options":["sonolento","acordando","aquecendo","ritmo","empolgado","quaseLa","meta","ofegante","dormindo","semBateria"]},"rabisco":{"editor":"boolean","default":true},"linha":{"editor":"color","default":"#F6F0DC"},"bico":{"editor":"color","default":"#FF9A1F"},"detalhe":{"editor":"color","default":"#FF5548"},"fundo":{"editor":"color","default":"#000000"},"$preview":{"width":360,"height":420}}'>
+class Component extends DCLogic {
+renderVals() {
+var p = this.props;
+var POSES = {
+sonolento: { olhos: 'meio', bico: 'fechado', asaE: 'caido', asaD: 'caido', topete: 'caido', extra: 'z' },
+acordando: { olhos: 'aperto', bico: 'bocejo', asaE: 'estica', asaD: 'baixo', topete: 'caido', extra: 'lagrima' },
+aquecendo: { olhos: 'ponto', sob: 'reta', bico: 'fechado', asaE: 'baixo', asaD: 'baixo', topete: 'cima', pe: 'passoD' },
+ritmo: { olhos: 'ponto', sob: 'alta', bico: 'aberto', asaE: 'baixo', asaD: 'cima', topete: 'cima', pe: 'passoE' },
+empolgado: { olhos: 'oculos', bico: 'aberto', asaE: 'forte', asaD: 'forte', topete: 'cima', sobe: 3, extra: 'agito' },
+quaseLa: { olhos: 'foco', bico: 'fechado', asaE: 'caido', asaD: 'meio', topete: 'cima', inclina: 7, pe: 'corrida', extra: 'reta' },
+meta: { olhos: 'arco', bico: 'aberto', asaE: 'cima', asaD: 'cima', topete: 'cima', sobe: 5, extra: 'festa' },
+ofegante: { olhos: 'aperto', bico: 'lingua', asaE: 'caido', asaD: 'caido', topete: 'caido', extra: 'suor' },
+dormindo: { olhos: 'fechado', bico: 'fechado', asaE: 'caido', asaD: 'caido', topete: 'caido', inclina: -7, extra: 'zzz' },
+semBateria: { olhos: 'xis', bico: 'fechado', asaE: 'caido', asaD: 'caido', topete: 'caido', inclina: -6, extra: 'bateria' }
+};
+var pose = POSES[p.humor ?? 'ritmo'] || POSES.ritmo;
+var dy = -(pose.sobe || 0), ang = (pose.inclina || 0) * Math.PI / 180, ca = Math.cos(ang), sa = Math.sin(ang);
+function T(q) { var x = q[0] - 60, y = q[1] - 124; return [60 + x * ca - y * sa, 124 + x * sa + y * ca + dy]; }
+function mul(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function cr(a, b, c, d, t) { var t2 = t * t, t3 = t2 * t; function f(i) { return 0.5 * (2 * b[i] + (c[i] - a[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t2 + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * t3); } return [f(0), f(1)]; }
+function traco(pts, fechado, suave, seed, amp) {
+var R = mul(seed), n = pts.length, out = [], segs = fechado ? n : n - 1, i, j;
+for (i = 0; i < segs; i++) {
+var a = pts[fechado ? (i - 1 + n) % n : Math.max(i - 1, 0)], b = pts[i], c = pts[(i + 1) % n], d = pts[fechado ? (i + 2) % n : Math.min(i + 2, n - 1)];
+var k = Math.max(1, Math.round(Math.hypot(c[0] - b[0], c[1] - b[1]) / 7));
+for (j = 0; j < k; j++) out.push(suave ? cr(a, b, c, d, j / k) : [b[0] + (c[0] - b[0]) * j / k, b[1] + (c[1] - b[1]) * j / k]);
+}
+if (!fechado) out.push(pts[n - 1]);
+var q = out.map(function (v) { return [v[0] + (R() - 0.5) * 2 * amp, v[1] + (R() - 0.5) * 2 * amp]; }), L = q.length, s;
+function f(v) { return v[0].toFixed(1) + ' ' + v[1].toFixed(1); }
+function m(u, v) { return [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2]; }
+if (!suave || L < 3) return 'M' + q.map(f).join('L') + (fechado ? 'Z' : '');
+if (fechado) { s = 'M' + f(m(q[L - 1], q[0])); for (i = 0; i < L; i++) s += 'Q' + f(q[i]) + ' ' + f(m(q[i], q[(i + 1) % L])); return s + 'Z'; }
+s = 'M' + f(q[0]) + 'L' + f(m(q[0], q[1])); for (i = 1; i < L - 1; i++) s += 'Q' + f(q[i]) + ' ' + f(m(q[i], q[i + 1])); return s + 'L' + f(q[L - 1]);
+}
+var g = { r: '', c: '', f: '', o: '', p: '', g: '', k: '', a: '', d: '', w: '' }, n = 0;
+function add(k, pts, fechado, suave, amp, solto) { g[k] += traco(solto ? pts : pts.map(T), !!fechado, !!suave, 100 + (++n) * 13, amp == null ? 0.5 : amp); }
+function pt(k, x, y) { var t = T([x, y]); g[k] += 'M' + t[0].toFixed(1) + ' ' + t[1].toFixed(1) + 'l0.1 0'; }
+function esp(pts) { return pts.map(function (q) { return [120 - q[0], q[1]]; }); }
+function des(pts, dx, dv) { return pts.map(function (q) { return [q[0] + dx, q[1] + dv]; }); }
+var ASA = {
+baixo: [[30, 64], [17, 78], [15, 93], [26, 89]],
+caido: [[28, 72], [17, 89], [18, 105], [26, 100]],
+cima: [[28, 72], [15, 60], [7, 43], [20, 50], [31, 58]],
+meio: [[28, 74], [13, 73], [4, 64], [15, 60], [31, 62]],
+estica: [[30, 62], [21, 44], [17, 24], [26, 38], [34, 52]],
+forte: [[28, 74], [13, 73], [8, 60], [11, 48], [20, 49], [20, 60], [31, 63]]
+};
+add('c', [[60, 22], [78, 25], [87, 38], [87, 54], [93, 74], [94, 98], [86, 116], [60, 122], [34, 116], [26, 98], [27, 74], [33, 54], [33, 38], [42, 25]], 1, 1, 1.1);
+add('c', ASA[pose.asaE], 0, 1, 0.9);
+add('c', esp(ASA[pose.asaD]), 0, 1, 0.9);
+add('f', [[60, 68], [73, 75], [77, 93], [70, 110], [60, 114], [50, 110], [43, 93], [47, 75]], 1, 1, 0.9);
+if (p.rabisco ?? true) add('r', [[52, 77], [68, 80], [49, 86], [72, 91], [48, 97], [71, 102], [52, 106], [65, 109]], 0, 0, 1.1);
+if (pose.topete === 'cima') { add('c', [[56, 23], [50, 11]], 0, 0, 0.8); add('c', [[60, 22], [60, 7]], 0, 0, 0.8); add('c', [[64, 23], [71, 12]], 0, 0, 0.8); }
+else { add('c', [[58, 22], [50, 21], [44, 27]], 0, 1, 0.6); add('c', [[62, 22], [70, 21], [76, 27]], 0, 1, 0.6); }
+var o = pose.olhos, sb = pose.sob;
+if (o === 'ponto') { pt('p', 50, 43); pt('p', 70, 42); }
+if (o === 'foco') { pt('p', 50, 45); pt('p', 70, 44); add('o', [[43, 35], [56, 39]], 0, 0, 0.3); add('o', [[77, 34], [64, 38]], 0, 0, 0.3); }
+if (sb === 'reta') { add('o', [[44, 35], [56, 35]], 0, 0, 0.4); add('o', [[64, 34], [76, 34]], 0, 0, 0.4); }
+if (sb === 'alta') { add('o', [[44, 35], [50, 31], [56, 34]], 0, 1, 0.3); add('o', [[64, 33], [70, 30], [76, 34]], 0, 1, 0.3); }
+if (o === 'arco') { add('o', [[44, 46], [50, 38], [56, 46]], 0, 1, 0.4); add('o', [[64, 45], [70, 37], [76, 45]], 0, 1, 0.4); }
+if (o === 'fechado') { add('o', [[44, 41], [50, 47], [56, 41]], 0, 1, 0.4); add('o', [[64, 40], [70, 46], [76, 40]], 0, 1, 0.4); }
+if (o === 'meio') { add('o', [[43, 41], [57, 41]], 0, 0, 0.3); add('f', [[45, 42], [50, 48], [55, 42]], 0, 1, 0.3); add('o', [[63, 40], [77, 40]], 0, 0, 0.3); add('f', [[65, 41], [70, 47], [75, 41]], 0, 1, 0.3); }
+if (o === 'aperto') { add('o', [[45, 37], [55, 42], [45, 47]], 0, 0, 0.4); add('o', [[75, 36], [65, 41], [75, 46]], 0, 0, 0.4); }
+if (o === 'xis') { add('o', [[45, 38], [55, 47]], 0, 0, 0.4); add('o', [[55, 38], [45, 47]], 0, 0, 0.4); add('o', [[65, 37], [75, 46]], 0, 0, 0.4); add('o', [[75, 37], [65, 46]], 0, 0, 0.4); }
+if (o === 'oculos') { add('g', [[45, 41.5], [53, 41.5]], 0, 0, 0.2); add('g', [[67, 40.5], [75, 40.5]], 0, 0, 0.2); add('o', [[57, 39.5], [63, 39]], 0, 0, 0.2); add('o', [[40, 40], [33, 38]], 0, 0, 0.3); add('o', [[80, 39], [87, 37]], 0, 0, 0.3); add('k', [[46, 44.5], [51, 38.5]], 0, 0, 0.1); add('k', [[68, 43.5], [73, 37.5]], 0, 0, 0.1); }
+var b = pose.bico;
+if (b === 'fechado') add('a', [[53, 50], [67, 49], [60, 59]], 1, 0, 0.6);
+if (b === 'aberto' || b === 'lingua') add('a', [[52, 50], [68, 49], [60, 64]], 1, 0, 0.6);
+if (b === 'lingua') add('d', [[58, 63], [58, 71], [63, 71], [63, 63]], 0, 1, 0.3);
+if (b === 'bocejo') add('a', [[60, 46], [69, 54], [60, 66], [51, 54]], 1, 0, 0.5);
+var PE = [[40, 125], [47, 121], [55, 124], [52, 131], [43, 131]], peE = PE, peD = esp(PE), pe = pose.pe;
+if (pe === 'passoD') { peD = des(peD, 2, -5); add('f', [[66, 135], [76, 135]], 0, 0, 0.3, 1); }
+if (pe === 'passoE') { peE = des(peE, -2, -5); add('f', [[44, 135], [54, 135]], 0, 0, 0.3, 1); }
+if (pe === 'corrida') { peE = des(peE, -6, -1); peD = des(peD, 9, -8); add('f', [[26, 132], [19, 129]], 0, 0, 0.3, 1); add('f', [[25, 136], [16, 136]], 0, 0, 0.3, 1); }
+add('a', peE, 1, 1, 0.7); add('a', peD, 1, 1, 0.7);
+var x = pose.extra;
+if (x === 'z') add('f', [[93, 22], [103, 22], [93, 33], [103, 33]], 0, 0, 0.5, 1);
+if (x === 'lagrima') add('w', [[81, 45], [83, 52]], 0, 0, 0.3);
+if (x === 'agito') { add('f', [[44, 136], [52, 136]], 0, 0, 0.3, 1); add('f', [[68, 136], [76, 136]], 0, 0, 0.3, 1); add('f', [[4, 40], [8, 44]], 0, 0, 0.3, 1); add('f', [[116, 40], [112, 44]], 0, 0, 0.3, 1); }
+if (x === 'reta') { add('d', [[36, 31], [60, 27], [85, 30]], 0, 1, 0.4); add('d', [[35, 31], [25, 26]], 0, 0, 0.3); add('d', [[35, 32], [24, 35]], 0, 0, 0.3); add('w', [[27, 44], [23, 51]], 0, 0, 0.3); add('f', [[3, 66], [14, 66]], 0, 0, 0.3, 1); add('f', [[6, 80], [16, 80]], 0, 0, 0.3, 1); add('f', [[3, 94], [13, 94]], 0, 0, 0.3, 1); }
+if (x === 'festa') {
+add('a', [[96, 10], [112, 10], [110, 20], [104, 24], [98, 20]], 1, 0, 0.4, 1); add('a', [[96, 12], [92, 14], [95, 19]], 0, 1, 0.2, 1); add('a', [[112, 12], [116, 14], [113, 19]], 0, 1, 0.2, 1); add('a', [[104, 24], [104, 29]], 0, 0, 0.2, 1); add('a', [[99, 30], [109, 30]], 0, 0, 0.2, 1);
+add('d', [[14, 13], [18, 20]], 0, 0, 0.3, 1); add('d', [[40, 7], [45, 4]], 0, 0, 0.3, 1); add('d', [[82, 6], [86, 11]], 0, 0, 0.3, 1);
+add('w', [[28, 5], [33, 9]], 0, 0, 0.3, 1); add('w', [[5, 28], [8, 23]], 0, 0, 0.3, 1); add('w', [[117, 34], [114, 29]], 0, 0, 0.3, 1);
+add('f', [[22, 28], [25, 33]], 0, 0, 0.3, 1); add('f', [[42, 136], [50, 136]], 0, 0, 0.3, 1); add('f', [[70, 136], [78, 136]], 0, 0, 0.3, 1);
+}
+if (x === 'suor') { add('w', [[25, 29], [22, 37]], 0, 0, 0.4, 1); add('w', [[96, 30], [100, 38]], 0, 0, 0.4, 1); add('w', [[17, 46], [13, 53]], 0, 0, 0.4, 1); }
+if (x === 'zzz') { add('f', [[88, 28], [98, 28], [88, 39], [98, 39]], 0, 0, 0.5, 1); add('f', [[101, 12], [109, 12], [101, 21], [109, 21]], 0, 0, 0.4, 1); add('f', [[110, 2], [116, 2], [110, 8], [116, 8]], 0, 0, 0.3, 1); }
+if (x === 'bateria') { add('f', [[94, 10], [112, 10], [112, 21], [94, 21]], 1, 0, 0.5, 1); add('f', [[115.5, 14], [115.5, 17]], 0, 0, 0.2, 1); add('d', [[98.5, 14], [98.5, 17]], 0, 0, 0.2, 1); }
+return {
+dRabisco: g.r || 'M0 0', dCorpo: g.c, dFino: g.f, dOlhos: g.o || 'M0 0', dPontos: g.p || 'M0 0', dGrandes: g.g || 'M0 0', dCorte: g.k || 'M0 0', dBico: g.a, dDetalhe: g.d || 'M0 0', dAgua: g.w || 'M0 0',
+linha: p.linha ?? '#F6F0DC', bico: p.bico ?? '#FF9A1F', detalhe: p.detalhe ?? '#FF5548', fundo: p.fundo ?? '#000000'
+};
+}
+}
+</script>
+</body>
+</html>

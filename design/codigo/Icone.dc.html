@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ícone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 100%; background: {{fundo}}">
+<svg viewBox="0 0 100 100" role="img" aria-label="{{rotulo}}" style="display: block; width: 100%; height: auto; fill: none; stroke-linecap: round; stroke-linejoin: round">
+<path d="{{ d3 }}" style="stroke: {{c3}}; stroke-width: 3.6"></path>
+<path d="{{ d1 }}" style="stroke: {{c1}}; stroke-width: 6"></path>
+<path d="{{ d2 }}" style="stroke: {{c2}}; stroke-width: 6"></path>
+<path d="{{ dP }}" style="stroke: {{c2}}; stroke-width: 10"></path>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tipo":{"editor":"enum","default":"coracao","options":["pegada","calendario","coracao"]},"modelo":{"editor":"enum","default":"A","options":["A","B","C","1","2","3","4","5","6"]},"cor":{"editor":"color","default":"#8AFAC0","options":["#8AFAC0","#FB6EBA","#FFD94A","#89CFF0"]},"umaCor":{"editor":"boolean","default":false},"fundo":{"editor":"color","default":"#000000"},"$preview":{"width":300,"height":300}}'>
+class Component extends DCLogic {
+renderVals() {
+var p = this.props, tipo = p.tipo ?? 'coracao', mod = String(p.modelo ?? 'A');
+var VERDE = '#8AFAC0', ROSA = '#FB6EBA', VERM = '#FD5044', AMAR = '#FFD94A', AZUL = '#62C8FF', LARA = '#FF9A1F', CREME = '#F6F0DC';
+function mul(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function cr(a, b, c, d, t) { var t2 = t * t, t3 = t2 * t; function f(i) { return 0.5 * (2 * b[i] + (c[i] - a[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t2 + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * t3); } return [f(0), f(1)]; }
+var R = mul(tipo.length * 97 + mod.charCodeAt(0) * 13), g = { 1: '', 2: '', 3: '', P: '' };
+function add(k, pts, suave, fechado, amp) {
+var n = pts.length, out = [], segs = fechado ? n : n - 1, i, j, w = amp == null ? 1.3 : amp;
+for (i = 0; i < segs; i++) {
+var a = pts[fechado ? (i - 1 + n) % n : Math.max(i - 1, 0)], b = pts[i], c = pts[(i + 1) % n], d = pts[fechado ? (i + 2) % n : Math.min(i + 2, n - 1)];
+var q = Math.max(1, Math.round(Math.hypot(c[0] - b[0], c[1] - b[1]) / 9));
+for (j = 0; j < q; j++) out.push(suave ? cr(a, b, c, d, j / q) : [b[0] + (c[0] - b[0]) * j / q, b[1] + (c[1] - b[1]) * j / q]);
+}
+if (!fechado) out.push(pts[n - 1]);
+g[k] += 'M' + out.map(function (v) { return (v[0] + (R() - 0.5) * 2 * w).toFixed(1) + ' ' + (v[1] + (R() - 0.5) * 2 * w).toFixed(1); }).join('L') + (fechado ? 'Z' : '');
+}
+function bola(k, x, y, r) { var c = [], i; for (i = 0; i < 7; i++) c.push([x + r * Math.cos(i * 0.9), y + r * Math.sin(i * 0.9)]); add(k, c, 0, 1, 0.6); }
+function pt(x, y) { g.P += 'M' + x + ' ' + y + 'l0.1 0'; }
+var c1 = VERDE, c2 = ROSA, c3 = CREME, k = tipo + mod;
+if (k === 'pegadaA') {
+add(1, [[40, 40], [56, 37], [68, 48], [66, 64], [58, 78], [52, 92], [40, 95], [32, 86], [36, 70], [30, 56], [31, 46]], 1, 1);
+bola(2, 30, 26, 7.5); bola(2, 46, 18, 5.5); bola(2, 59, 20, 4.8); bola(2, 69, 27, 4.2); bola(2, 77, 37, 3.6);
+}
+if (k === 'pegadaB') {
+c1 = AZUL; c2 = AMAR;
+add(1, [[26, 52], [36, 50], [42, 60], [40, 76], [32, 88], [22, 86], [18, 72], [20, 60]], 1, 1);
+add(1, [[64, 24], [74, 22], [80, 32], [78, 48], [70, 60], [60, 58], [56, 44], [58, 32]], 1, 1);
+pt(19, 43); pt(27, 39); pt(35, 39); pt(42, 44); pt(57, 15); pt(65, 11); pt(73, 11); pt(80, 16);
+}
+if (k === 'pegadaC') {
+c1 = LARA; c2 = AMAR;
+add(1, [[50, 6], [66, 12], [72, 30], [66, 48], [64, 60], [70, 76], [62, 92], [46, 95], [34, 88], [34, 72], [38, 58], [32, 44], [30, 26], [38, 10]], 1, 1);
+add(2, [[41, 22], [61, 21]], 0, 0, 0.8); add(2, [[39, 34], [63, 33]], 0, 0, 0.8); add(2, [[43, 46], [59, 45]], 0, 0, 0.8); add(2, [[43, 73], [61, 72]], 0, 0, 0.8); add(2, [[44, 84], [58, 84]], 0, 0, 0.8);
+}
+if (k === 'calendarioA') {
+add(1, [[14, 24], [86, 22], [88, 86], [12, 88]], 0, 1); add(1, [[13, 41], [87, 40]], 0, 0);
+add(2, [[32, 12], [32, 30]], 0, 0, 0.8); add(2, [[68, 12], [68, 30]], 0, 0, 0.8);
+pt(32, 56); pt(50, 55); pt(68, 56); pt(32, 73); pt(50, 72); pt(68, 73);
+}
+if (k === 'calendarioB') {
+c1 = AMAR; c2 = VERM; c3 = VERM;
+add(1, [[16, 18], [84, 20], [86, 88], [14, 86]], 0, 1);
+add(3, [[21, 25], [28, 38], [35, 25], [42, 38], [49, 25], [56, 38], [63, 25], [70, 38], [78, 26]], 0, 0, 0.8);
+add(2, [[36, 52], [64, 50], [48, 80]], 0, 0, 1);
+c2 = CREME;
+}
+if (k === 'calendarioC') {
+c1 = AZUL; c2 = ROSA; c3 = VERDE;
+add(1, [[12, 26], [88, 24], [86, 88], [14, 86]], 0, 1); add(1, [[13, 43], [87, 42]], 0, 0);
+bola(2, 32, 22, 7); bola(2, 68, 21, 7);
+add(3, [[22, 62], [28, 70], [38, 54]], 0, 0, 0.6); add(3, [[44, 62], [50, 70], [60, 54]], 0, 0, 0.6);
+pt(74, 63);
+}
+if (k === 'coracaoA') {
+c1 = VERM;
+add(1, [[50, 30], [40, 16], [24, 14], [12, 28], [14, 48], [30, 70], [53, 93]], 1, 0);
+add(1, [[50, 30], [60, 15], [78, 14], [90, 30], [86, 50], [68, 72], [45, 94]], 1, 0);
+}
+if (k === 'coracaoB') {
+c1 = ROSA; c3 = VERM;
+add(1, [[50, 32], [38, 16], [20, 18], [12, 36], [22, 60], [50, 90], [78, 60], [88, 36], [80, 18], [62, 16]], 1, 1);
+add(3, [[28, 32], [44, 30], [24, 46], [70, 34], [30, 56], [76, 46], [38, 66], [68, 58], [46, 76], [58, 70]], 0, 0, 1);
+}
+if (k === 'coracaoC') {
+c1 = VERM; c2 = CREME;
+add(1, [[50, 34], [36, 18], [18, 22], [12, 42], [26, 66], [50, 90], [76, 66], [88, 42], [82, 22], [64, 18]], 0, 1);
+add(2, [[4, 56], [30, 56], [38, 42], [48, 70], [57, 46], [63, 56], [96, 55]], 0, 0, 0.7);
+}
+var ARG = [[[32, 12], [32, 30]], [[68, 12], [68, 30]]];
+if (k === 'calendario1') { add(1, [[14, 24], [86, 22], [88, 86], [12, 88]], 0, 1); add(1, [[13, 41], [87, 40]], 0, 0); add(1, ARG[0], 0, 0, 0.8); add(1, ARG[1], 0, 0, 0.8); pt(32, 56); pt(50, 55); pt(68, 56); pt(32, 73); pt(50, 72); pt(68, 73); }
+if (k === 'calendario2') { add(1, [[16, 22], [84, 24], [86, 88], [14, 86]], 0, 1); add(3, [[21, 28], [28, 40], [35, 28], [42, 40], [49, 28], [56, 40], [63, 28], [70, 40], [78, 29]], 0, 0, 0.8); bola(1, 32, 19, 6); bola(1, 68, 20, 6); bola(2, 50, 57, 6.5); bola(2, 50, 73, 8.5); }
+if (k === 'calendario3') { add(1, [[14, 24], [86, 22], [88, 86], [12, 88]], 0, 1); add(1, [[13, 41], [87, 40]], 0, 0); add(1, ARG[0], 0, 0, 0.8); add(1, ARG[1], 0, 0, 0.8); add(3, [[38, 42], [38, 86]], 0, 0, 0.8); add(3, [[62, 41], [62, 86]], 0, 0, 0.8); add(3, [[13, 64], [87, 63]], 0, 0, 0.8); }
+if (k === 'calendario4') { add(1, [[12, 26], [88, 24], [86, 88], [14, 86]], 0, 1); add(1, [[13, 43], [87, 42]], 0, 0); bola(1, 32, 22, 6.5); bola(1, 68, 21, 6.5); add(2, [[23, 58], [35, 71]], 0, 0, 0.6); add(2, [[35, 58], [23, 71]], 0, 0, 0.6); add(2, [[44, 58], [56, 71]], 0, 0, 0.6); add(2, [[56, 58], [44, 71]], 0, 0, 0.6); add(2, [[64, 65], [70, 72], [80, 56]], 0, 0, 0.6); }
+if (k === 'calendario5') { add(1, [[14, 22], [86, 22], [86, 68], [66, 88], [14, 88]], 0, 1); add(1, [[86, 68], [67, 69], [66, 88]], 0, 0, 0.8); add(1, ARG[0], 0, 0, 0.8); add(1, ARG[1], 0, 0, 0.8); add(3, [[26, 44], [74, 43]], 0, 0, 0.8); add(3, [[26, 56], [74, 55]], 0, 0, 0.8); add(3, [[26, 68], [54, 68]], 0, 0, 0.8); }
+if (k === 'calendario6') { add(1, [[20, 22], [80, 20], [88, 30], [88, 80], [80, 88], [20, 88], [12, 80], [12, 30]], 1, 1); add(1, ARG[0], 0, 0, 0.8); add(1, ARG[1], 0, 0, 0.8); add(2, [[30, 60], [44, 75], [72, 45]], 0, 0, 0.8); }
+if (p.umaCor || /^[1-6]$/.test(mod)) { c1 = p.cor ?? VERDE; c2 = c1; c3 = c1; }
+var nomes = { pegada: 'Pegada', calendario: 'Calendário', coracao: 'Coração' };
+return { d1: g[1] || 'M0 0', d2: g[2] || 'M0 0', d3: g[3] || 'M0 0', dP: g.P || 'M0 0', c1: c1, c2: c2, c3: c3, fundo: p.fundo ?? '#000000', rotulo: (nomes[tipo] || 'Ícone') + ', modelo ' + mod };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "cores": {
+    "verdeMenta": "#8AFAC0",
+    "rosa": "#FB6EBA",
+    "vermelho": "#FD5044",
+    "amarelo": "#FFD94A",
+    "azul": "#62C8FF",
+    "azulBebe": "#89CFF0",
+    "laranja": "#FF9A1F",
+    "roxo": "#B690FF",
+    "creme": "#F6F0DC",
+    "cremeApagado": "#949084",
+    "aguaPinguim": "#6EC6FF",
+    "bicoPinguim": "#FF9A1F",
+    "detalhePinguim": "#FF5548",
+    "fundo": "#000000"
+  },
+  "coresDosNumeros": [
+    "#8AFAC0",
+    "#FB6EBA",
+    "#FFD94A",
+    "#62C8FF",
+    "#FF9A1F",
+    "#B690FF",
+    "#FD5044"
+  ],
+  "nota": "Cada número pode usar qualquer cor de coresDosNumeros; sorteie modelo e cor a cada troca de minuto."
+}
