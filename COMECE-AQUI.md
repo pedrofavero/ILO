@@ -15,8 +15,9 @@ projeto (CLAUDE.md), as etapas de trabalho (docs/etapas/) e o design aprovado
 4. Copie o conteúdo deste kit para a pasta do projeto. CLAUDE.md, docs/ e
    design/ ficam ao lado de manifest.xml.
 5. Na pasta do projeto, rode: git init
-6. Defina a variável de ambiente CIQ_KEY com o caminho da sua chave de
-   desenvolvedor.
+6. Coloque a sua chave de desenvolvedor (.der) em
+   ~/.garmin-keys/developer_key, o caminho padrão dos scripts de tools/.
+   Para usar outro caminho, defina a variável de ambiente CIQ_KEY.
 
 ## Com o Claude Code
 

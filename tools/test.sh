@@ -9,4 +9,28 @@ mkdir -p bin
 "$SDK_BIN/monkeyc" -f monkey.jungle -d "$device" -o "bin/$device-test.prg" \
     -y "$CIQ_KEY" -l 3 -w -t
 abrir_simulador
-"$SDK_BIN/monkeydo" "bin/$device-test.prg" "$device" -t "$@"
+
+# monkeydo -t sai com 1 mesmo com tudo passando: o resultado vem da linha PASSED.
+LIMITE_SEGUNDOS=180
+saida="$(mktemp)"
+trap 'rm -f "$saida"' EXIT
+"$SDK_BIN/monkeydo" "bin/$device-test.prg" "$device" -t "$@" > "$saida" 2>&1 &
+pid=$!
+inicio=$SECONDS
+while kill -0 "$pid" 2>/dev/null; do
+    if (( SECONDS - inicio >= LIMITE_SEGUNDOS )); then
+        pkill -P "$pid" 2>/dev/null || true
+        kill "$pid" 2>/dev/null || true
+        { wait "$pid"; } 2>/dev/null || true
+        cat "$saida"
+        echo "simulador travado" >&2
+        exit 1
+    fi
+    sleep 1
+done
+wait "$pid" || true
+cat "$saida"
+if grep -Eq '^PASSED \(passed=[0-9]+, failed=0, errors=0\)' "$saida"; then
+    exit 0
+fi
+exit 1
